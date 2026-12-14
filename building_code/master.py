@@ -1,65 +1,40 @@
-# master.py
-import os
-import subprocess
-import pandas as pd
+"""Fixed hyperparameters in Section 5.1. Select each checkpoint on validation only."""
+import argparse
+import sys
+import time
+from pathlib import Path
 
-lr_choices = [1e-4, 3e-5, 5e-5, 7e-5, 9e-5]
-batch_size_choices = [64, 128]
-weight_decay_choices = [0.01, 0.001]
-num_warmup_steps_choices = [0.1]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-model_name = "bert"
+from building_code.config import Config, backbone
+from data_io import DATASETS, OUT, write_json
 
-result_csv = './results.csv'
-if os.path.exists(result_csv):
-    os.remove(result_csv)
-    print("旧的结果文件已删除。")
 
-for lr in lr_choices:
-    for bs in batch_size_choices:
-        for wd in weight_decay_choices:
-            for nws in num_warmup_steps_choices:
-                cmd = [
-                    "python", "experiment.py",
-                    "--model_name", model_name,
-                    "--lr", str(lr),
-                    "--batch_size", str(bs),
-                    "--weight_decay", str(wd),
-                    "--num_warmup_steps", str(nws),
-                    "--epochs", "50"
-                ]
-                print("Running command:", " ".join(cmd))
-                subprocess.run(cmd, check=True)
+def main(dataset="building_codes"):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", choices=DATASETS, default=dataset)
+    parser.add_argument("--model", choices=["bert", "roberta"], default="roberta")
+    parser.add_argument("--runs", type=int, default=Config.num_runs)
+    parser.add_argument("--seed", type=int, default=Config.seed)
+    parser.add_argument("--epochs", type=int, default=Config.epochs)
+    parser.add_argument("--batch-size", type=int, default=Config.batch_size)
+    parser.add_argument("--lr", type=float, default=Config.lr)
+    args = parser.parse_args()
+    if min(args.runs, args.epochs, args.batch_size, args.lr) <= 0:
+        parser.error("Use positive hyperparameters and run count.")
+    from building_code.train import train_and_evaluate_model
+    from building_code.utils import seed_everything
+    for index in range(args.runs):
+        seed = args.seed + index
+        seed_everything(seed)
+        directory = OUT / args.dataset / args.model / str(seed)
+        checkpoint = backbone(args.dataset, args.model)
+        start = time.monotonic()
+        result = train_and_evaluate_model(args, checkpoint, directory)
+        write_json(directory / "training.json", dict(vars(args), seed=seed, backbone=checkpoint,
+                   seconds=time.monotonic() - start, **result))
 
-if not os.path.exists(result_csv):
-    print("没有找到实验结果文件！")
-    exit()
 
-results_df = pd.read_csv(result_csv)
-print("\n所有实验已完成，最终结果为：")
-print(results_df.sort_values(by='test_f1', ascending=False))
-
-best_row = results_df.loc[results_df['test_f1'].idxmax()]
-best_lr = best_row['learning_rate']
-best_bs = best_row['batch_size']
-best_wd = best_row['weight_decay']
-best_nws = best_row['num_warmup_steps']
-best_seed = best_row['seed']
-
-print("\n最优参数组合为：")
-print(best_row)
-
-save_cmd = [
-    "python", "experiment_save_model.py",
-    "--model_name", model_name,
-    "--lr", str(best_lr),
-    "--batch_size", str(int(best_bs)),
-    "--weight_decay", str(best_wd),
-    "--num_warmup_steps", str(best_nws),
-    "--epochs", "50",
-    "--seed", str(int(best_seed))
-]
-print("\n将使用最佳参数组合重新训练并保存模型：", save_cmd)
-subprocess.run(save_cmd, check=True)
-
-print("完整流程结束。")
+if __name__ == "__main__":
+    main()

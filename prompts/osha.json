@@ -1,0 +1,121 @@
+{
+  "version": "training-only-v3",
+  "system": "You are a building accident classification expert with strong chain-of-thought reasoning abilities.",
+  "definitions": {
+    "caught in/between objects": "Fracture, cuts, lacerations, amputations caused by being caught in between objects, generally referring to hand tools.",
+    "collapse of object": "Involving cases that started with structural failure.",
+    "electrocution": "Direct electric shock or any burns caused by electrical faults.",
+    "exposure to chemical substances": "Contact with any toxic/corrosive chemical substances.",
+    "exposure to extreme temperatures": "Extreme temperatures caused by frost, hot liquid or gases, including hypothermia.",
+    "falls": "Involving slip, trip cases and where the victim is falling from elevation but not due to structural failure.",
+    "fires and explosion": "Injuries caused by direct fires and explosion but not electrical burns.",
+    "struck by falling object": "Victim is hit by falling object from height but object is not due to structural failure.",
+    "struck by moving objects": "The victim is hit by a moving object (that is not in free fall).",
+    "traffic": "Injury happens due to a worker driving a vehicle, or a moving vehicle hitting a worker.",
+    "others": "To accommodate cases that do not fall in the above categories. Some of the less occurring categories were merged into others as the number of occurrences was too low (e.g. drowning, suffocation)."
+  },
+  "decision_rule": "Classify the first occurrence of uncontrolled or unintended action, rather than a later consequence.",
+  "auxiliary_steps": "Compare each remaining category definition and its retrieved training examples. Determine which alternative best fits the text. Explain why the text could be assigned either the primary reference or this alternative.{confidence_note}",
+  "confidence_note": " Use the confidence score only as a reference.",
+  "final_steps": "Compare the text against the category definitions and training examples. {guidance} determine the most appropriate category.",
+  "final_clauses": {
+    "pair_guidance": "Consider any supplied reference predictions{explanation}, then independently",
+    "primary_guidance": "Consider the primary prediction, then independently",
+    "general_guidance": "Independently",
+    "explanation": " and confusion explanation"
+  },
+  "fixed_examples": [
+    {
+      "sample_id": "osha:4a769cf794af79f566f1608cdce9119fadc1ed6ab6ae4d5be432e5254b57d679",
+      "text": "Employee #1 was closing the lid of a large construction tool box when his finger got caught under it. The finger was amputated and he was hospitalized.",
+      "label": "caught in/between objects"
+    },
+    {
+      "sample_id": "osha:a007630f9ec3ccb793f5ebc2d93d5e0f3ba8ea99c0278c8493ff4e035794ab93",
+      "text": "Employee #1 was killed in an avalanche at construction jobsite.",
+      "label": "collapse of object"
+    },
+    {
+      "sample_id": "osha:7c88a9257402a1a4c831aacbe0f11ac71e4db971cf03a62bb170d78b1800ad99",
+      "text": "A 24-year-old employee was electrocuted when he plugged a 120-volt light into an extension cord set.",
+      "label": "electrocution"
+    },
+    {
+      "sample_id": "osha:3590f1b19dbaaacfc094754ff34fffa3f319965285b8721301cfaf9ae0eff02d",
+      "text": "Employee #1 plugged his supplied-air respirator into a nitrogen source. He was hospitalized for treatment of asphyxia.",
+      "label": "exposure to chemical substances"
+    },
+    {
+      "sample_id": "osha:8d277bc654e3ed859456b909c62588b6fbc0cf83cce77f324330d9c5077bb2f8",
+      "text": "On April 2 2018 Employee #1 was tending a tar kettle on a commercial roofing project. A sudden blockage in the kettle’s pump caused hot tar to surge upward and splash onto Employee #1’s left leg. He sustained second-degree burns and was taken to a local burn unit.",
+      "label": "exposure to extreme temperatures"
+    },
+    {
+      "sample_id": "osha:f0271c030a1503315640caf824b099fd0aad90d193af4f9e7171c604d2258575",
+      "text": "On march 27 2007 an employee was working in the attic when he fell through a hole. He was killed.",
+      "label": "falls"
+    },
+    {
+      "sample_id": "osha:1a2250a2f10896fdf2de69e6b6085167b8dd1d0142fded7d9a0662c44bb7ef60",
+      "text": "On october 25 2002 an employee of power plus inc. received burns by an arc flash. He was hospitalized.",
+      "label": "fires and explosion"
+    },
+    {
+      "sample_id": "osha:16ad09f83883b931666a589541d7e8323ef124e3e2412f83b801631b4162a6ca",
+      "text": "On october 16 2008 employee #1 was working in an excavation. A bucket attachment disconnected from an excavator and crushed his hip and legs. Employee #1 was hospitalized.",
+      "label": "struck by falling object"
+    },
+    {
+      "sample_id": "osha:8578924f5b7496cefe1f5e864d40a06a710c06d1c4682346f97b6849cf7afa38",
+      "text": "Employee #1 was killed when he was struck by and crushed by a trench compactor.",
+      "label": "struck by moving objects"
+    },
+    {
+      "sample_id": "osha:be0e7dbec0da0fadc9b4721b28e4fc20f3e68b12890a9ae54549829e38a013ff",
+      "text": "On february 9 2012 an employee was struck by a vehicle backing up in a work zone. The vehicle had obstructed rear view and was operated without a backup alarm. The employee suffered unspecified injuries.",
+      "label": "traffic"
+    },
+    {
+      "sample_id": "osha:c056e3fed65929c59df0cde9bec11f3eab318894befb432457bba525f9ca2be4",
+      "text": "On november 20 2006 employee #1 was allegedly exposed to valley fever while working at a construction site. He was hospitalized.",
+      "label": "others"
+    }
+  ],
+  "provenance": {
+    "definitions_source": "Dataset class definitions adapted for auxiliary and final prediction in stage_definitions.",
+    "fixed_examples_rule": "shortest example per class in training, excluding any validation/test identical text; tie by sample_id",
+    "train_fingerprint": "5f400d0579ce25c9160ce1daf855e3d6ed9f7fac0fb768bc781ac69e353da35b"
+  },
+  "stage_decision_rules": {
+    "auxiliary": "Classify the first occurrence of uncontrolled or unintended action, rather than a later consequence.",
+    "final": "Select the primary cause that initiated the incident, rather than a later consequence. For example, a structural collapse followed by a falling object remains a collapse of object."
+  },
+  "stage_definitions": {
+    "auxiliary": {
+      "caught in/between objects": "Fracture, cuts, lacerations, amputations caused by being caught in between objects, generally referring to hand tools.",
+      "collapse of object": "Involving cases that started with structural failure.",
+      "electrocution": "Direct electric shock or any burns caused by electrical faults.",
+      "exposure to chemical substances": "Contact with any toxic/corrosive chemical substances.",
+      "exposure to extreme temperatures": "Extreme temperatures caused by frost, hot liquid or gases, including hypothermia.",
+      "falls": "Involving slip, trip cases and where the victim is falling from elevation but not due to structural failure.",
+      "fires and explosion": "Injuries caused by direct fires and explosion but not electrical burns.",
+      "struck by falling object": "Victim is hit by falling object from height but object is not due to structural failure.",
+      "struck by moving objects": "The victim is hit by a moving object (that is not in free fall).",
+      "traffic": "Injury happens due to a worker driving a vehicle, or a moving vehicle hitting a worker.",
+      "others": "To accommodate cases that do not fall in the above categories. Some of the less occurring categories were merged into others as the number of occurrences was too low (e.g. drowning, suffocation)."
+    },
+    "final": {
+      "caught in/between objects": "Fracture, cuts, lacerations, amputations caused by being caught in between objects, generally referring to hand tools.",
+      "collapse of object": "Involving cases that started with structural failure.",
+      "electrocution": "Direct electric shock or any burns caused by electrical faults.",
+      "exposure to chemical substances": "Contact with any toxic/corrosive chemical substances.",
+      "exposure to extreme temperatures": "Extreme temperatures caused by frost, hot liquid or gases, including hypothermia.",
+      "falls": "Involving slip, trip cases and where the victim is falling from elevation but not due to structural failure.",
+      "fires and explosion": "Injuries caused by direct fires and explosion but not electrical burns.",
+      "struck by falling object": "Victim is hit by falling object from height but object is not due to structural failure.",
+      "struck by moving objects": "The victim is hit by a moving object (that is not in free fall).",
+      "traffic": "Injury happens due to a worker driving a vehicle, or a moving vehicle hitting a worker.",
+      "others": "To accommodate cases that do not fall in the above categories. Some of the less occurring categories were merged into others as the number of occurrences was too low (e.g. drowning, suffocation)."
+    }
+  }
+}

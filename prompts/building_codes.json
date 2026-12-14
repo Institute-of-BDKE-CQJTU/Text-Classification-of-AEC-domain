@@ -1,0 +1,87 @@
+{
+  "version": "training-only-v3",
+  "system": "你是一名建筑规范分类专家，具有强大的链式思维分析能力。",
+  "definitions": {
+    "direct": "direct：此类条款检查给定BIM数据集内存在的显式属性和实体引用。信息可以直接从模型、实体或与其他实体的关联属性中获得。通常为检查是否设置了XXX或XXX是否存在，或规范中有具体数字（0-9）且少于2个",
+    "general": "general：此类条款为设计过程提供宏观指导。这类条款目前无法通过BIM模型处理。通常有“应满足规则性需求”这种宏观句子",
+    "indirect": "indirect：此类条款所需的信息不能直接从BIM模型中提取。应对从BIM模型直接获得的信息进行一系列推导和计算，以准备此类条款所需的信息。通常涉及多个实体或规范中有具体数字（0-9）且数量大于1个",
+    "method": "method：规定了应采取的方法或措施。通常带有应/宜采取/采用xxx方法/措施等字样就分为method类",
+    "others": "others： 此类条款通常是施工或维护过程的要求，与BIM设计和检查过程无关。通常有“施工”、“维护”的直接分为others类",
+    "reference": "reference：此类条款需要引入外部的图片、公式、表格以及其他条款或附录。",
+    "term": "term：此类条款定义了规范中使用的术语，格式为“中文 英文：解释”，符合格式的条款直接分为term类。"
+  },
+  "decision_rule": "",
+  "auxiliary_steps": "1）逐类分析除主预测外各类别的定义和检索样例，总结样例被分入该类的原因。2）判断待分类条文是否符合这些特点。3）选出最可能的备选类别，必须不同于主预测。4）分别说明条文可能被分入主预测类别和备选类别的原因，指出两者的混淆点。{confidence_note}",
+  "confidence_note": "置信度仅作参考。",
+  "final_steps": "1）分析{scope}的定义、检索样例{explanation}，归纳类别特点。2）判断待分类条文是否符合这些特点，并结合完整类别定义独立核对。3）从当前允许的类别集合选择最合适的最终类别{prediction_note}。4）简要说明分类理由。",
+  "final_clauses": {
+    "pair_scope": "给定参考类别",
+    "primary_scope": "主预测类别",
+    "general_scope": "各类别",
+    "explanation": "和混淆点",
+    "prediction_note": "，前序预测仅为参考",
+    "pair_others_rule": "请重点注意如果候选分类中有others，那么只要有“施工”、“维护”等字样或暗示是施工、维护阶段又或是不满足另一类的特征都直接分为others类！"
+  },
+  "fixed_examples": [
+    {
+      "sample_id": "bc:direct:0029",
+      "text": "油罐组应设防火堤。",
+      "label": "direct"
+    },
+    {
+      "sample_id": "bc:general:0150",
+      "text": "应按本标准有关规定执行。",
+      "label": "general"
+    },
+    {
+      "sample_id": "bc:indirect:0156",
+      "text": "厂区绿地率不应大于20％。",
+      "label": "indirect"
+    },
+    {
+      "sample_id": "bc:method:0086",
+      "text": "6 坡道应采取防滑措施。",
+      "label": "method"
+    },
+    {
+      "sample_id": "bc:others:0073",
+      "text": "锤击试验装置。",
+      "label": "others"
+    },
+    {
+      "sample_id": "bc:reference:0091",
+      "text": "桥面净空，应符合附录一的规定。",
+      "label": "reference"
+    },
+    {
+      "sample_id": "bc:term:0098",
+      "text": "连接器 coupler：连接预应力筋的装置。",
+      "label": "term"
+    }
+  ],
+  "provenance": {
+    "definitions_source": "Dataset class definitions adapted for auxiliary and final prediction in stage_definitions.",
+    "fixed_examples_rule": "shortest example per class in training, excluding any validation/test identical text; tie by sample_id",
+    "train_fingerprint": "d3cd97a39097e3a306c95f7af680e9667d0eee0cdf3bddc658189713a2c304f9"
+  },
+  "stage_definitions": {
+    "auxiliary": {
+      "direct": "direct：此类条款检查给定BIM数据集内存在的显式属性和实体引用。信息可以直接从模型、实体或与其他实体的关联属性中获得。通常为检查是否设置了XXX或XXX是否存在，或规范中有具体数字（0-9）且少于2个",
+      "general": "general：此类条款为设计过程提供宏观指导。这类条款目前无法通过BIM模型处理。通常有“应满足规则性需求”这种宏观句子",
+      "indirect": "indirect：此类条款所需的信息不能直接从BIM模型中提取。应对从BIM模型直接获得的信息进行一系列推导和计算，以准备此类条款所需的信息。通常涉及多个实体或规范中有具体数字（0-9）且数量大于1个",
+      "method": "method：规定了应采取的方法或措施。通常带有应/宜采取/采用xxx方法/措施等字样就分为method类",
+      "others": "others： 此类条款通常是施工或维护过程的要求，与BIM设计和检查过程无关。通常有“施工”、“维护”的直接分为others类",
+      "reference": "reference：此类条款需要引入外部的图片、公式、表格以及其他条款或附录。",
+      "term": "term：此类条款定义了规范中使用的术语，格式为“中文 英文：解释”，符合格式的条款直接分为term类。"
+    },
+    "final": {
+      "direct": "direct：此类条款检查给定BIM数据集内存在的显式属性和实体引用。信息可以直接从模型、实体或与其他实体的关联属性中获得。通常为检查是否设置了XXX或XXX是否存在，或规范中有具体数字（0-9）且少于2个",
+      "general": "general：此类条款为设计过程提供宏观指导。这类条款目前无法通过BIM模型处理。通常有“应满足规则性需求”这种宏观句子",
+      "indirect": "indirect：此类条款所需的信息不能直接从BIM模型中提取。应对从BIM模型直接获得的信息进行一系列推导和计算，以准备此类条款所需的信息。通常涉及多个实体或规范中有具体数字（0-9）且数量大于1个",
+      "method": "method：规定了应采取的方法或措施。通常带有应/宜采取/采用xxx方法/措施等字样就分为method类",
+      "others": "others： 此类条款通常与BIM设计和检查过程无关,适用于施工或维护过程。",
+      "reference": "reference：此类条款需要引入外部的图片、公式、表格以及其他条款或附录。",
+      "term": "term：此类条款定义了规范中使用的术语，格式为“中文 英文：解释”，符合格式的条款直接分为term类。"
+    }
+  }
+}

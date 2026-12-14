@@ -1,0 +1,71 @@
+{
+  "version": "training-only-v3",
+  "system": "You classify fire-door defect descriptions into the supplied categories.",
+  "definitions": {
+    "Absence of mechanical operation components": "Missing or uninstalled door operating hardware, such as a handle, lock, hinge, latch or stopper. Use Door closer adjustment defect for an installed closer that needs adjustment.",
+    "Absence of sealing components": "Missing or incompletely installed seals, gaskets or weatherstrips around the door or frame. Use Frame gap for alignment or clearance defects without an explicitly missing seal.",
+    "Contamination": "Unwanted dirt, stains, adhesive residue or other foreign material on the door, frame or fittings.",
+    "Dent": "A local depression, indentation or crushing deformation in the door or frame surface. Generic damage alone does not establish a dent.",
+    "Door closer adjustment defect": "An installed door closer that is incorrectly adjusted, loose or malfunctioning, causing improper closing speed, force or closing operation.",
+    "Frame gap": "Improper clearance, uneven gaps, misalignment or play between the door and frame or at frame joints.",
+    "Others": "A fire-door defect that does not fit the other seven categories, or a description insufficient to identify any more specific category.",
+    "Scratch": "Surface abrasion, scraping, scoring or a scratched finish on the door or frame. Generic damage alone does not establish a scratch."
+  },
+  "decision_rule": "",
+  "auxiliary_steps": "Compare each remaining category definition and its retrieved training examples. Determine which alternative best fits the text. Explain why the text could be assigned either the primary reference or this alternative.{confidence_note}",
+  "confidence_note": " Use the confidence score only as a reference.",
+  "final_steps": "Compare the text against the category definitions and training examples. {guidance} determine the most appropriate category.",
+  "final_clauses": {
+    "pair_guidance": "Consider any supplied reference predictions{explanation}, then independently",
+    "primary_guidance": "Consider the primary prediction, then independently",
+    "general_guidance": "Independently",
+    "explanation": " and confusion explanation"
+  },
+  "fixed_examples": [
+    {
+      "sample_id": "fd:training:0006",
+      "text": "[Evacuation space 1 household fire door not fixed properly] 33/ Door stopper not installed",
+      "label": "Absence of mechanical operation components"
+    },
+    {
+      "sample_id": "fd:training:0112",
+      "text": "[Evacuation space 1 household fire door missing] 22/Missing rubber/Missing gasket",
+      "label": "Absence of sealing components"
+    },
+    {
+      "sample_id": "fd:training:0075",
+      "text": "Entrance door frame contamination",
+      "label": "Contamination"
+    },
+    {
+      "sample_id": "fd:training:0243",
+      "text": "There are too many dents in the door frame.",
+      "label": "Dent"
+    },
+    {
+      "sample_id": "fd:training:0068",
+      "text": "[Entrance 1 door closer malfunction] Closes too hard. (Door closer must be adjusted)",
+      "label": "Door closer adjustment defect"
+    },
+    {
+      "sample_id": "fd:training:0059",
+      "text": "[Evacuation space 1 unit fire door opening/closing failure] 22/Bedroom 3 escape space door gap",
+      "label": "Frame gap"
+    },
+    {
+      "sample_id": "fd:training:0103",
+      "text": "Silicone caulk in front door is torn.",
+      "label": "Others"
+    },
+    {
+      "sample_id": "fd:training:0013",
+      "text": "There are scratches on the steel on the inner door.",
+      "label": "Scratch"
+    }
+  ],
+  "provenance": {
+    "definitions_source": "Definitions derived from the defect category meanings.",
+    "fixed_examples_rule": "One descriptive training record per category, selected manually after excluding exact validation and test text matches.",
+    "train_fingerprint": "1419f0382f335cd7bcbc79855ccd2b6424495b818a90c6a48e85e2c3b4a3eea4"
+  }
+}

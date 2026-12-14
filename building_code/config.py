@@ -1,30 +1,39 @@
-#config.py
-from transformers import AutoTokenizer
-import torch
+"""Settings shared by the three datasets. Paths may also be local checkpoints."""
+import os
 
-class Config():
+
+class Config:
     seed = 2024
-    pretrain_model_paths = {
-        "roberta": "",#替换为实际roberta模型路径
-        "bert": ""#替换为实际bert模型路径
-    }
-    tokenizers = {key: AutoTokenizer.from_pretrained(path) for key, path in pretrain_model_paths.items()}
-    n_class = 7  
-    max_len = 128
+    num_runs = 5
+    max_len = 512
     batch_size = 32
-    n_fold = 5
-    trn_folds = [0, 1, 2, 3, 4]
-    device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
-    epochs = 50
-    lr = 5e-5
-    eps = 1e-6
-    num_warmup_steps = 0.03
-    weight_decay = 0.001
-    gradient_accumulation_steps = 1
+    epochs = 20
+    lr = 3e-5
+    weight_decay = 0.01
+    num_warmup_steps = 0.1
+    layer_decay = 0.95
     max_grad_norm = 1.0
-    save_prefix = "ensemble"
+    epsilon = 1.0
+    patience = 5
+    backbones = {
+        "zh": {"bert": "hfl/chinese-bert-wwm", "roberta": "hfl/chinese-roberta-wwm-ext"},
+        "en": {"bert": "google-bert/bert-base-uncased", "roberta": "FacebookAI/roberta-base"},
+    }
+    # Examples per class in auxiliary and final prediction.
+    k = {"building_codes": (5, 5), "osha": (2, 3), "fire_door": (5, 5)}
+    alpha = 0.5
+    minilm = os.getenv("MINILM_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+    jina = os.getenv("JINA_MODEL", "jina-embeddings-v3")
+    temperature = 0.7
+    top_p = 0.9
+    max_tokens = 512
+    votes = 3
+    retries = 2
+    llms = {"qwen": "Qwen/Qwen2.5-32B-Instruct",
+            "llama": "meta-llama/Llama-3.2-11B-Vision-Instruct",
+            "deepseek": "deepseek-reasoner"}
 
-    lr_choices = [1e-5, 3e-5]
-    batch_size_choices = [32, 64]
-    weight_decay_choices = [0.001, 0.0001]
-    num_warmup_steps_choices = [0.05, 0.1]
+
+def backbone(dataset, model):
+    language = "zh" if dataset == "building_codes" else "en"
+    return os.getenv(f"{language}_{model}".upper() + "_MODEL", Config.backbones[language][model])
